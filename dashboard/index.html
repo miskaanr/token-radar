@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Radar — Pre-Token Valuation &amp; Farm Board</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TR</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Token Radar</h1>
+            <span class="pill pill-version" id="model-version-pill">radar-2</span>
+          </div>
+          <p class="brand-sub" id="snapshot-meta">Loading snapshot...</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Dashboard views">
+        <button type="button" class="nav-tab is-active" data-view="board" aria-pressed="true">
+          Pre-Token Board <span class="tab-count" id="tab-board-count">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="live" aria-pressed="false">
+          Live Tokens <span class="tab-count" id="tab-live-count">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="model" aria-pressed="false">
+          Model &amp; Formula
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-wrap" tabindex="-1">
+    <section class="kpi-grid" aria-label="Board summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Pre-Token Ranked</span>
+        <strong class="kpi-value" id="kpi-board-size">--</strong>
+        <span class="kpi-note" id="kpi-board-note">Protocols recording no token</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Watchlist Coverage</span>
+        <strong class="kpi-value" id="kpi-watchlist">--</strong>
+        <span class="kpi-note" id="kpi-watchlist-note">Floor TVL covered in full</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Top Implied Value</span>
+        <strong class="kpi-value" id="kpi-top-implied">--</strong>
+        <span class="kpi-note" id="kpi-top-name">Rank #1 estimate</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Combined Board TVL</span>
+        <strong class="kpi-value" id="kpi-total-tvl">--</strong>
+        <span class="kpi-note" id="kpi-early-note">Includes early below-floor</span>
+      </article>
+    </section>
+
+    <section id="view-board" class="view-section">
+      <div class="toolbar">
+        <div class="toolbar-controls">
+          <div class="control-group control-search">
+            <label for="filter-search">Search</label>
+            <input id="filter-search" type="search" placeholder="Name, slug, chain, or category..." autocomplete="off">
+          </div>
+          <div class="control-group">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="">All categories</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="filter-chain">Chain</label>
+            <select id="filter-chain">
+              <option value="">All chains</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Cohort</span>
+            <div class="segmented" role="group" aria-label="Cohort filter">
+              <button type="button" class="seg-btn is-active" data-cohort="all">All</button>
+              <button type="button" class="seg-btn" data-cohort="watchlist">Watchlist</button>
+              <button type="button" class="seg-btn" data-cohort="early">Early</button>
+            </div>
+          </div>
+          <button type="button" class="btn-reset" id="filter-reset">Reset</button>
+        </div>
+        <div class="toolbar-status">
+          <span id="board-count" aria-live="polite">Showing 0 protocols</span>
+          <span class="toolbar-hint">Click any row for model breakdown &amp; 7-step farm plan</span>
+        </div>
+      </div>
+
+      <div class="card spotlight-card" id="spotlight-card">
+        <h2>Top 5 spotlight</h2>
+        <p class="spotlight-note">Highest implied values on the board. Each share is of the board's total implied value; no row may exceed the 5% concentration cap.</p>
+        <ol id="spotlight-list" class="spotlight-list"></ol>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="data-table" id="board-table">
+            <thead>
+              <tr>
+                <th class="col-rank"><button type="button" class="sort-btn" data-sort="rank">Rank <span class="sort-ind"></span></button></th>
+                <th class="col-name"><button type="button" class="sort-btn" data-sort="name">Protocol <span class="sort-ind"></span></button></th>
+                <th class="col-cat"><button type="button" class="sort-btn" data-sort="category">Category <span class="sort-ind"></span></button></th>
+                <th class="col-chains"><button type="button" class="sort-btn" data-sort="chains">Chains <span class="sort-ind"></span></button></th>
+                <th class="col-num"><button type="button" class="sort-btn" data-sort="tvl_usd">TVL <span class="sort-ind"></span></button></th>
+                <th class="col-num"><button type="button" class="sort-btn" data-sort="change_7d">7d Δ <span class="sort-ind"></span></button></th>
+                <th class="col-num"><button type="button" class="sort-btn" data-sort="implied_value_usd">Implied Value <span class="sort-ind"></span></button></th>
+              </tr>
+            </thead>
+            <tbody id="board-tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="board-empty" hidden>
+          <p>No pre-token protocols match the current filters.</p>
+          <button type="button" class="btn-reset" id="empty-reset">Clear all filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-live" class="view-section" hidden>
+      <div class="banner banner-live">
+        <div>
+          <h2>Live-Token Protocols (Separated Reference)</h2>
+          <p>These protocols record an active token (<code>mcap_usd</code>, <code>gecko_id</code>, or <code>symbol</code>) in the snapshot. They are displayed strictly separately by market capitalization and are never mixed into the pre-token radar board.</p>
+        </div>
+        <div class="live-summary" id="live-summary"></div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="data-table" id="live-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-name">Protocol</th>
+                <th>Symbol</th>
+                <th>Category</th>
+                <th>Chains</th>
+                <th class="col-num">TVL</th>
+                <th class="col-num">7d Δ</th>
+                <th class="col-num">Market Cap</th>
+                <th class="col-num">MCap / TVL</th>
+              </tr>
+            </thead>
+            <tbody id="live-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-model" class="view-section" hidden>
+      <div class="model-layout" id="model-explainer"></div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p id="footer-note">Static snapshot board — implied values are deterministic model outputs, not token launch guarantees or price predictions.</p>
+  </footer>
+
+  <div class="modal-backdrop" id="detail-backdrop" hidden>
+    <section class="detail-dialog" id="detail-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <header class="detail-header">
+        <div class="detail-title-block">
+          <div class="detail-badges" id="detail-badges"></div>
+          <h2 id="detail-title">Protocol</h2>
+          <p class="detail-sub" id="detail-sub"></p>
+        </div>
+        <div class="detail-actions">
+          <button type="button" class="btn-icon" id="detail-prev" title="Previous protocol">&larr; Prev</button>
+          <button type="button" class="btn-icon" id="detail-next" title="Next protocol">Next &rarr;</button>
+          <button type="button" class="btn-close" id="detail-close" aria-label="Close detail view">&times;</button>
+        </div>
+      </header>
+      <div class="detail-body" id="detail-body"></div>
+    </section>
+  </div>
+
+  <script src="../data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
